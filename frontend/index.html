@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ShopSmart</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>ShopSmart</h1>
+
+    <h2>Add Product</h2>
+
+    <input id="pname" placeholder="Product Name">
+    <input id="pprice" placeholder="Price" type="number">
+    <button onclick="addProduct()">Add Product</button>
+
+    <p id="msg"></p>
+
+    <h2>Added Products</h2>
+    <div id="addedProducts"></div>
+
+    <h2>Latest Products</h2>
+    <div id="products"></div>
+
+    <script>
+        console.log("JS Loaded!");
+
+        // Load existing products
+        fetch("http://127.0.0.1:5000/products")
+            .then(response => response.json())
+            .then(products => {
+                let html = "";
+                products.forEach(p => {
+                    html += `
+                        <div class="card">
+                            <h3>${p.name}</h3>
+                            <p>Price: &#8377;${p.price}</p>
+                        </div>
+                    `;
+                });
+                document.getElementById("products").innerHTML = html;
+            });
+
+        // Add product function
+        function addProduct() {
+            let name = document.getElementById("pname").value;
+            let price = document.getElementById("pprice").value;
+
+            fetch("http://127.0.0.1:5000/add-product", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({name: name, price: price})
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("msg").innerText = data.message;
+
+                // ⭐ CLEAR INPUT FIELDS ⭐
+                document.getElementById("pname").value = "";
+                document.getElementById("pprice").value = "";
+
+                let div = document.getElementById("addedProducts");
+                div.innerHTML += `<p>${name} - &#8377;${price}</p>`;
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+function addProduct() {
+    let name = document.getElementById("pname").value;
+    let price = document.getElementById("pprice").value;
+
+    fetch("http://127.0.0.1:5000/add-product", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: name, price: price})
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("msg").innerText = data.message;
+
+        // Clear input fields
+        document.getElementById("pname").value = "";
+        document.getElementById("pprice").value = "";
+
+        let div = document.getElementById("addedProducts");
+        div.innerHTML += `<p>${name} - &#8377;${price}</p>`;
+    });
+}
